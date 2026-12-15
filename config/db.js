@@ -1,0 +1,10 @@
+const mongoose = require("mongoose")
+const connectionString = process.env.DBCONNECTIONSTRING
+
+mongoose.connect(connectionString).then(res=>{
+    console.log("Database Connection Started!!");
+}).catch(error=>{
+    console.log("Database Connection Failed!!");
+    console.log(error);
+    
+})

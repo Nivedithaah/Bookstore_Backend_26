@@ -1,0 +1,68 @@
+const users = require('../models/userModel')
+const bcrypt = require('bcrypt')
+const jwt = require('jsonwebtoken')
+
+// register
+exports.registerController = async (req,res)=>{
+    console.log("Inside register control");
+    console.log(req.body);
+    const {username,email,password} = req.body
+// check email is in the db    
+const existingUser = await users.findOne({email})
+if(existingUser){
+// if present ,send response as please login
+res.status(409).json("User already exists.. Please Login!")
+}else{
+// if not ,add all details to db , send response as newly inserted document details 
+ let encryptedPassword= await bcrypt.hash(password,10)
+ const newUser=await users.create({
+    username,email,password:encryptedPassword 
+ })
+ res.status(201).json(newUser)
+ }
+}
+
+// login
+exports.loginController = async (req,res)=>{
+    console.log("Inside Login control");
+    console.log(req.body);
+    const {email,password} = req.body
+// check email is in the db    
+const existingUser = await users.findOne({email})
+if(existingUser){
+// if present ,,login
+const isPasswordMatch = await bcrypt.compare(password,existingUser.password)
+if(isPasswordMatch){
+    const token =jwt.sign({userMail:email,role:existingUser.role},process.env.JWTSECRET)
+    res.status(200).json({
+        user:existingUser,token
+    })
+}else{
+    res.status(409).json("Invalid Password! Please enter a valid password..")
+}
+}else{
+// if not ,register
+res.status(409).json("Invalid Email! Please enter a valid email..")
+
+ }
+}
+
+// google login
+exports.googleLoginController = async(req,res)=>{
+    console.log("Inside Google Login!");
+    const {email,password,username,picture} = req.body
+    const existingUser = await users.findOne({email})
+
+    if(existingUser){
+        const token =jwt.sign({usermail:existingUser.email,role:existingUser.role},process.env.JWTSECRET)
+        res.status(200).json({user:existingUser,token})
+    }else{
+        let encryptedPassword = await bcrypt.hash(password,10)
+        const newUser =await users.create({
+            username,email,password:encryptedPassword,picture
+        })
+        const token = jwt.sign({usermail:newUser.email,role:newUser.role},process.env.JWTSECRET)
+        res.status(200).json({user:newUser,token})
+    }
+    
+}
