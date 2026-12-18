@@ -17,6 +17,9 @@ server.use(express.json())
 // user routes in server
 server.use(routes)
 
+// handling static file/folder
+server.use('/uploads',express.static('./uploads'))
+
 // setup a port number to run server in internet,it is stored in env so we use proccess to get it
 const PORT = process.env.PORT
 
